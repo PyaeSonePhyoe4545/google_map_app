@@ -1,24 +1,11 @@
-import React, {  useRef, useState } from 'react';
+// javascript
+import React, {  useState } from 'react';
 import { Spin } from 'antd';
 
-const loadScript = (src) =>
-    new Promise((resolve, reject) => {
-        if (document.querySelector(`script[src="${src}"]`)) return resolve();
-        const s = document.createElement('script');
-        s.src = src;
-        s.async = true;
-        s.defer = true;
-        s.onload = resolve;
-        s.onerror = reject;
-        document.head.appendChild(s);
-    });
+
 
 export default function MapView({ places = [] }) {
-    const mapRef = useRef(null);
-    const containerRef = useRef(null);
-    const markersRef = useRef([]);
-    const [loading, setLoading] = useState(false);
-
+    const [loading] = useState(false);
 
 
     const FallbackMap = () => {
@@ -26,7 +13,6 @@ export default function MapView({ places = [] }) {
             return <div style={{ padding: 16 }}>No places to show.</div>;
         }
 
-        // compute bounds
         const lats = places.filter(p => p.location).map(p => p.location.lat);
         const lngs = places.filter(p => p.location).map(p => p.location.lng);
         const minLat = Math.min(...lats);
@@ -34,7 +20,7 @@ export default function MapView({ places = [] }) {
         const minLng = Math.min(...lngs);
         const maxLng = Math.max(...lngs);
 
-        const pad = 0.02; // small padding
+        const pad = 0.02;
         const latSpan = Math.max(0.0001, (maxLat - minLat) || pad);
         const lngSpan = Math.max(0.0001, (maxLng - minLng) || pad);
 
@@ -43,13 +29,12 @@ export default function MapView({ places = [] }) {
 
         const project = (lat, lng) => {
             const x = ((lng - minLng) / lngSpan) * width;
-            const y = ((maxLat - lat) / latSpan) * height; // invert y so north is up
+            const y = ((maxLat - lat) / latSpan) * height;
             return { x, y };
         };
 
         return (
             <div style={{ width: '100%', height: 400, position: 'relative', background: '#e6f2ff', borderRadius: 6, overflow: 'hidden' }}>
-                {/* simple grid / background */}
                 <svg width="100%" height="100%" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">
                     <defs>
                         <linearGradient id="g" x1="0" x2="0" y1="0" y2="1">
